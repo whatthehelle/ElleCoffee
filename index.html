@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ellē Coffee — A Place Worth Finding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   RESET & ROOT
+============================================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --cream:      #FAF7F2;
+  --cream-dark: #F0EAE0;
+  --espresso:   #1C1008;
+  --brown:      #5C3317;
+  --latte:      #C4956A;
+  --gold:       #B8924A;
+  --mist:       #E8DDD0;
+  --smoke:      #7A6A5A;
+  --white:      #FFFFFF;
+  --nav-h:      68px;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: 'Jost', sans-serif; background: var(--cream); color: var(--espresso); overflow-x: hidden; }
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9999;
+}
+
+/* ============================================================
+   PAGE SYSTEM
+============================================================ */
+.page { display: none; }
+.page.active { display: block; animation: fadeUp 0.42s ease both; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  background: rgba(250,247,242,0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--mist);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 5%;
+  z-index: 1000;
+  transition: box-shadow 0.3s;
+}
+nav.scrolled { box-shadow: 0 4px 32px rgba(28,16,8,0.08); }
+
+.nav-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.55rem; font-weight: 600; letter-spacing: 0.03em;
+  color: var(--espresso); cursor: pointer; user-select: none; flex-shrink: 0;
+}
+.nav-logo span { color: var(--latte); font-style: italic; }
+
+/* Desktop links */
+.nav-links { display: flex; list-style: none; align-items: center; gap: 2.25rem; }
+.nav-links a {
+  font-size: 0.8rem; font-weight: 500; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--smoke);
+  text-decoration: none; cursor: pointer;
+  transition: color 0.2s; position: relative; padding-bottom: 3px; white-space: nowrap;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: 0; left: 0;
+  width: 0; height: 1px; background: var(--latte); transition: width 0.28s ease;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--espresso); }
+.nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+.nav-cta {
+  background: var(--espresso) !important; color: var(--cream) !important;
+  padding: 0.5rem 1.35rem !important; border-radius: 100px !important;
+  transition: background 0.22s !important;
+}
+.nav-cta::after { display: none !important; }
+.nav-cta:hover { background: var(--brown) !important; }
+
+/* Hamburger */
+.nav-toggle {
+  display: none; flex-direction: column; justify-content: center;
+  gap: 5px; width: 40px; height: 40px; cursor: pointer;
+  background: none; border: none; padding: 6px; border-radius: 8px;
+  transition: background 0.2s;
+}
+.nav-toggle:hover { background: var(--mist); }
+.nav-toggle span {
+  display: block; width: 22px; height: 2px;
+  background: var(--espresso); border-radius: 2px;
+  transition: transform 0.3s ease, opacity 0.3s ease, width 0.3s ease;
+  transform-origin: center;
+}
+.nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; width: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* Mobile drawer */
+.mobile-nav {
+  display: none;
+  position: fixed; top: var(--nav-h); left: 0; right: 0;
+  background: var(--cream);
+  border-bottom: 1px solid var(--mist);
+  z-index: 998;
+  flex-direction: column;
+  padding: 0.75rem 5% 1.5rem;
+  box-shadow: 0 16px 40px rgba(28,16,8,0.12);
+}
+.mobile-nav.open { display: flex; }
+
+.mobile-nav a {
+  font-size: 0.92rem; font-weight: 500; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--espresso);
+  text-decoration: none; cursor: pointer;
+  padding: 0.9rem 0; border-bottom: 1px solid var(--mist);
+  transition: color 0.2s;
+}
+.mobile-nav a:hover { color: var(--latte); }
+
+/* ★ FIXED: Visit Us CTA in mobile nav */
+.mobile-nav .mob-cta {
+  margin-top: 1rem;
+  background: var(--espresso);
+  color: var(--cream) !important;
+  text-align: center;
+  padding: 0.9rem 1.5rem !important;
+  border-radius: 100px;
+  border-bottom: none !important;
+  letter-spacing: 0.12em;
+  display: block;
+}
+.mobile-nav .mob-cta:hover { background: var(--brown); color: var(--cream) !important; }
+
+/* ============================================================
+   SHARED UTILITIES
+============================================================ */
+.container { max-width: 1160px; margin: 0 auto; padding: 0 5%; }
+section { padding: 88px 0; }
+
+.section-label {
+  display: inline-block; font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--latte); margin-bottom: 0.85rem;
+}
+h1, h2, h3, h4 { font-family: 'Cormorant Garamond', serif; line-height: 1.12; }
+
+.btn-primary {
+  display: inline-block; background: var(--espresso); color: var(--cream);
+  padding: 0.85rem 2rem; border-radius: 100px;
+  font-family: 'Jost', sans-serif; font-size: 0.8rem; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  cursor: pointer; border: none; transition: background 0.22s, transform 0.2s;
+}
+.btn-primary:hover { background: var(--brown); transform: translateY(-2px); }
+
+.btn-outline {
+  display: inline-block; background: transparent; color: var(--espresso);
+  padding: 0.8rem 2rem; border-radius: 100px; border: 1.5px solid var(--espresso);
+  font-family: 'Jost', sans-serif; font-size: 0.8rem; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.22s;
+}
+.btn-outline:hover { background: var(--espresso); color: var(--cream); }
+
+/* ============================================================
+   HOME — HERO
+============================================================ */
+.hero {
+  min-height: 100vh; padding-top: var(--nav-h);
+  display: grid; grid-template-columns: 1fr 1fr;
+}
+.hero-content {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 5% 5% 5% 8%;
+}
+.hero-eyebrow {
+  display: flex; align-items: center; gap: 0.75rem;
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--latte); margin-bottom: 1.5rem;
+}
+.hero-eyebrow::before { content: ''; width: 26px; height: 1px; background: var(--latte); flex-shrink: 0; }
+.hero h1 { font-size: clamp(3rem, 5.5vw, 5.5rem); font-weight: 600; color: var(--espresso); margin-bottom: 1.4rem; }
+.hero h1 em { font-style: italic; color: var(--latte); display: block; }
+.hero-sub { font-size: clamp(0.88rem, 1.2vw, 1rem); font-weight: 300; color: var(--smoke); line-height: 1.78; max-width: 420px; margin-bottom: 2.5rem; }
+.hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+.hero-stats { display: flex; gap: 2.5rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--mist); flex-wrap: wrap; }
+.stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2.1rem; font-weight: 600; color: var(--espresso); display: block; line-height: 1; margin-bottom: 0.25rem; }
+.stat-label { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--smoke); }
+
+.hero-visual {
+  position: relative; overflow: hidden;
+  background: linear-gradient(140deg,#2C1306 0%,#6B3A1F 55%,#C4956A 100%);
+}
+.hero-visual-overlay {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 65% 25%, rgba(196,149,106,0.28) 0%, transparent 55%),
+              radial-gradient(ellipse at 20% 75%, rgba(92,51,23,0.45) 0%, transparent 50%);
+}
+.hero-svg-wrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.hero-badge {
+  position: absolute; bottom: 10%; left: 8%;
+  background: rgba(250,247,242,0.96); border-radius: 14px; padding: 1.1rem 1.4rem;
+  box-shadow: 0 20px 60px rgba(28,16,8,0.22);
+}
+.hero-badge-label { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--smoke); margin-bottom: 0.25rem; }
+.hero-badge-val { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 600; color: var(--espresso); }
+.hero-tag { position: absolute; top: 15%; right: 8%; background: var(--latte); color: var(--white); border-radius: 100px; padding: 0.48rem 1.1rem; font-size: 0.75rem; font-weight: 500; }
+.hero-scroll { position: absolute; bottom: 2.5rem; right: 2.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; color: rgba(250,247,242,0.55); font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; }
+.scroll-line { width: 1px; height: 44px; background: rgba(250,247,242,0.35); animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+/* ============================================================
+   HOME — FEATURED
+============================================================ */
+.featured { background: var(--cream); }
+.featured-header { text-align: center; margin-bottom: 3.5rem; }
+.featured-header h2 { font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 600; }
+.featured-header p { color: var(--smoke); margin-top: 0.6rem; font-weight: 300; line-height: 1.7; }
+
+.featured-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.feat-card { background: var(--white); border-radius: 20px; overflow: hidden; border: 1px solid var(--mist); transition: transform 0.3s, box-shadow 0.3s; }
+.feat-card:hover { transform: translateY(-6px); box-shadow: 0 20px 56px rgba(28,16,8,0.1); }
+.feat-card-img { height: 190px; display: flex; align-items: center; justify-content: center; position: relative; }
+.fc1 { background: linear-gradient(135deg,#4A2512,#8B4513); }
+.fc2 { background: linear-gradient(135deg,#3D5A3E,#7A9E7E); }
+.fc3 { background: linear-gradient(135deg,#8B6914,#C4A035); }
+.feat-emoji { font-size: 3.2rem; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3)); }
+.feat-badge { position: absolute; top: 12px; right: 12px; background: rgba(250,247,242,0.95); color: var(--latte); font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.28rem 0.75rem; border-radius: 100px; }
+.feat-body { padding: 1.4rem; }
+.feat-body h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 600; margin-bottom: 0.4rem; }
+.feat-body p { font-size: 0.84rem; color: var(--smoke); line-height: 1.65; font-weight: 300; margin-bottom: 0.85rem; }
+.feat-price { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; color: var(--latte); font-weight: 600; }
+
+/* ============================================================
+   HOME — ABOUT PREVIEW
+============================================================ */
+.about-preview { background: var(--espresso); color: var(--cream); position: relative; overflow: hidden; }
+.about-preview-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+.about-preview-text .section-label { color: var(--latte); }
+.about-preview-text h2 { font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 600; color: var(--cream); margin-bottom: 1.3rem; }
+.about-preview-text p { font-size: 0.97rem; line-height: 1.82; color: rgba(250,247,242,0.65); font-weight: 300; margin-bottom: 1.5rem; }
+.about-quote-box { background: rgba(196,149,106,0.1); border: 1px solid rgba(196,149,106,0.22); border-radius: 20px; padding: 2.5rem; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 220px; }
+.about-quote-box blockquote { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.2rem, 2vw, 1.7rem); font-style: italic; color: var(--cream); line-height: 1.4; margin-bottom: 1rem; }
+.about-quote-box cite { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--latte); font-style: normal; }
+
+/* ============================================================
+   HOME — TESTIMONIALS
+============================================================ */
+.testimonials { background: var(--cream-dark); }
+.testi-header { text-align: center; margin-bottom: 3.25rem; }
+.testi-header h2 { font-size: clamp(1.9rem, 3.5vw, 3rem); font-weight: 600; }
+.testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.testi-card { background: var(--white); border-radius: 20px; padding: 1.85rem; border: 1px solid var(--mist); position: relative; }
+.testi-card::before { content: '"'; position: absolute; top: 0.75rem; right: 1.25rem; font-family: 'Cormorant Garamond', serif; font-size: 4.5rem; color: var(--mist); line-height: 1; pointer-events: none; }
+.stars { color: var(--gold); font-size: 0.85rem; letter-spacing: 2px; margin-bottom: 0.9rem; }
+.testi-text { font-size: 0.92rem; line-height: 1.78; color: var(--smoke); font-weight: 300; font-style: italic; margin-bottom: 1.4rem; }
+.testi-author { display: flex; align-items: center; gap: 0.75rem; }
+.testi-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600; color: var(--white); flex-shrink: 0; }
+.av1 { background: linear-gradient(135deg,#8B4513,#C4956A); }
+.av2 { background: linear-gradient(135deg,#3D5A3E,#7A9E7E); }
+.av3 { background: linear-gradient(135deg,#5C3317,#8B6914); }
+.testi-name { font-weight: 500; font-size: 0.88rem; color: var(--espresso); }
+.testi-since { font-size: 0.72rem; color: var(--smoke); }
+
+/* ============================================================
+   HOME — LOCATION PREVIEW
+============================================================ */
+.location-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+.location-text h2 { font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 600; margin-bottom: 1rem; }
+.location-text p { color: var(--smoke); line-height: 1.78; font-weight: 300; margin-bottom: 1.75rem; }
+.loc-list { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 2rem; }
+.loc-row { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.9rem; color: var(--smoke); }
+.loc-icon { color: var(--latte); flex-shrink: 0; margin-top: 1px; }
+.map-embed { height: 340px; border-radius: 20px; overflow: hidden; border: 1px solid var(--mist); }
+.map-embed iframe { width: 100%; height: 100%; border: none; filter: sepia(25%) saturate(85%); display: block; }
+
+/* ============================================================
+   ABOUT PAGE
+============================================================ */
+.page-hero { padding-top: var(--nav-h); padding-bottom: 70px; background: var(--espresso); color: var(--cream); text-align: center; }
+.page-hero-inner { max-width: 680px; margin: 0 auto; padding: 70px 5% 0; }
+.page-hero h1 { font-size: clamp(2.8rem, 5.5vw, 4.8rem); font-weight: 600; margin-bottom: 1.25rem; }
+.page-hero h1 em { font-style: italic; color: var(--latte); }
+.page-hero p { font-size: clamp(0.88rem, 1.2vw, 1rem); line-height: 1.82; color: rgba(250,247,242,0.65); font-weight: 300; }
+
+.story-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+.story-text h2 { font-size: clamp(1.9rem, 3vw, 2.7rem); font-weight: 600; margin-bottom: 1.4rem; }
+.story-text p { font-size: 0.95rem; line-height: 1.87; color: var(--smoke); font-weight: 300; margin-bottom: 1.1rem; }
+.story-cards { display: flex; flex-direction: column; gap: 1.25rem; }
+.story-card { background: var(--espresso); border-radius: 16px; padding: 1.75rem; color: var(--cream); position: relative; overflow: hidden; }
+.story-card-year { font-family: 'Cormorant Garamond', serif; font-size: 2.6rem; font-weight: 600; color: var(--latte); opacity: 0.25; position: absolute; top: 1rem; right: 1.25rem; line-height: 1; }
+.story-card h3 { font-size: 1.25rem; font-weight: 500; margin-bottom: 0.4rem; }
+.story-card p { font-size: 0.85rem; color: rgba(250,247,242,0.6); line-height: 1.68; font-weight: 300; }
+
+.section-center { text-align: center; margin-bottom: 3rem; }
+.section-center h2 { font-size: clamp(1.9rem, 3.5vw, 3rem); font-weight: 600; }
+
+.mission-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.mission-card { background: var(--white); border-radius: 20px; padding: 2.25rem 1.75rem; border: 1px solid var(--mist); text-align: center; }
+.mission-icon { font-size: 2.25rem; margin-bottom: 1.1rem; }
+.mission-card h3 { font-size: 1.35rem; font-weight: 600; margin-bottom: 0.65rem; }
+.mission-card p { font-size: 0.86rem; line-height: 1.75; color: var(--smoke); font-weight: 300; }
+
+.team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+.team-card { text-align: center; }
+.team-avatar { width: 110px; height: 110px; border-radius: 50%; margin: 0 auto 1.1rem; display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 600; color: var(--white); border: 4px solid var(--mist); }
+.ta1 { background: linear-gradient(135deg,#8B4513,#C4956A); }
+.ta2 { background: linear-gradient(135deg,#5C3317,#8B6914); }
+.ta3 { background: linear-gradient(135deg,#3D5A3E,#7A9E7E); }
+.team-card h3 { font-size: 1.3rem; font-weight: 600; margin-bottom: 0.2rem; }
+.team-role { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--latte); margin-bottom: 0.65rem; }
+.team-card p { font-size: 0.86rem; color: var(--smoke); line-height: 1.72; font-weight: 300; }
+
+.atmosphere { background: linear-gradient(140deg,#2C1506,#5C3317); color: var(--cream); text-align: center; }
+.atmosphere-inner { max-width: 680px; margin: 0 auto; }
+.atmosphere h2 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 600; margin-bottom: 1.4rem; }
+.atmosphere p { font-size: 0.97rem; line-height: 1.85; color: rgba(250,247,242,0.65); font-weight: 300; margin-bottom: 1.1rem; }
+.vibes { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem; margin-top: 2.25rem; }
+.vibe-tag { background: rgba(196,149,106,0.15); border: 1px solid rgba(196,149,106,0.28); color: var(--latte); padding: 0.45rem 1.1rem; border-radius: 100px; font-size: 0.8rem; letter-spacing: 0.08em; }
+
+/* ============================================================
+   MENU PAGE
+============================================================ */
+.menu-tabs { position: sticky; top: var(--nav-h); background: var(--cream); border-bottom: 1px solid var(--mist); z-index: 100; padding: 0 5%; }
+.menu-tabs-inner { max-width: 1160px; margin: 0 auto; display: flex; overflow-x: auto; scrollbar-width: none; }
+.menu-tabs-inner::-webkit-scrollbar { display: none; }
+.menu-tab { padding: 1rem 1.5rem; font-family: 'Jost', sans-serif; font-size: 0.76rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--smoke); cursor: pointer; border: none; border-bottom: 2px solid transparent; background: none; transition: all 0.2s; white-space: nowrap; }
+.menu-tab.active, .menu-tab:hover { color: var(--espresso); border-bottom-color: var(--latte); }
+
+.menu-section { padding: 70px 0; }
+.menu-section-title { margin-bottom: 2.5rem; }
+.menu-section-title h2 { font-size: clamp(2rem, 3vw, 2.5rem); font-weight: 600; margin-bottom: 0.4rem; }
+.menu-section-title p { color: var(--smoke); font-weight: 300; font-size: 0.92rem; }
+
+.menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem; }
+.menu-item { background: var(--white); border-radius: 16px; padding: 1.35rem; display: flex; gap: 1rem; align-items: center; border: 1px solid var(--mist); transition: transform 0.22s, box-shadow 0.22s; }
+.menu-item:hover { transform: translateY(-3px); box-shadow: 0 10px 36px rgba(28,16,8,0.08); }
+.menu-item-icon { width: 60px; height: 60px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0; }
+.mi-coffee { background: linear-gradient(135deg,#3B1F0A,#6B3A1F); }
+.mi-matcha { background: linear-gradient(135deg,#2D4A2E,#5A8C5C); }
+.mi-pastry { background: linear-gradient(135deg,#7A4F0A,#C4A035); }
+.mi-meal   { background: linear-gradient(135deg,#4A2D1A,#8B6014); }
+.menu-item-info { flex: 1; min-width: 0; }
+.menu-item-info h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600; color: var(--espresso); margin-bottom: 0.2rem; }
+.menu-item-info p { font-size: 0.8rem; color: var(--smoke); line-height: 1.58; font-weight: 300; margin-bottom: 0.5rem; }
+.item-footer { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.item-price { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--latte); font-weight: 600; }
+.item-tag { font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; background: var(--cream-dark); color: var(--smoke); padding: 0.2rem 0.6rem; border-radius: 100px; white-space: nowrap; }
+.item-tag.best { background: rgba(196,149,106,0.15); color: var(--latte); }
+.menu-divider { height: 1px; background: var(--mist); margin: 0 0 70px; }
+
+/* ============================================================
+   CONTACT PAGE
+============================================================ */
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+.contact-info-col h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 600; margin-bottom: 1.75rem; }
+.contact-details { display: flex; flex-direction: column; gap: 1.35rem; margin-bottom: 2rem; }
+.contact-row { display: flex; gap: 0.9rem; align-items: flex-start; }
+.contact-icon { width: 40px; height: 40px; background: var(--mist); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+.contact-row-text strong { display: block; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--smoke); margin-bottom: 0.2rem; font-weight: 500; }
+.contact-row-text span { font-size: 0.92rem; color: var(--espresso); line-height: 1.6; }
+
+.hours-card { background: var(--white); border: 1px solid var(--mist); border-radius: 16px; padding: 1.6rem; margin-bottom: 2rem; }
+.hours-card h3 { font-size: 1.15rem; font-weight: 600; margin-bottom: 1.1rem; }
+.hours-row { display: flex; justify-content: space-between; padding: 0.55rem 0; border-bottom: 1px solid var(--mist); font-size: 0.88rem; }
+.hours-row:last-child { border-bottom: none; }
+.hours-day { color: var(--smoke); }
+.hours-time { font-weight: 500; }
+
+.social-wrap { margin-top: 0.5rem; }
+.social-label { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--smoke); font-weight: 500; margin-bottom: 0.85rem; }
+.social-links { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+.social-btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.6rem 1.1rem; border-radius: 100px; font-family: 'Jost', sans-serif; font-size: 0.78rem; font-weight: 500; cursor: pointer; transition: transform 0.2s, opacity 0.2s; border: none; }
+.social-btn:hover { transform: translateY(-2px); opacity: 0.88; }
+.s-fb { background: #1877F2; color: #fff; }
+.s-ig { background: linear-gradient(135deg,#f09433,#e6683c,#dc2743,#bc1888); color: #fff; }
+.s-tk { background: #000; color: #fff; }
+
+.contact-form-col h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 600; margin-bottom: 0.65rem; }
+.contact-form-col > p { color: var(--smoke); font-weight: 300; line-height: 1.72; margin-bottom: 1.75rem; font-size: 0.92rem; }
+.contact-form { display: flex; flex-direction: column; gap: 1.1rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.38rem; }
+.form-group label { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--smoke); font-weight: 500; }
+.form-group input, .form-group textarea, .form-group select { background: var(--white); border: 1.5px solid var(--mist); border-radius: 12px; padding: 0.85rem 1rem; font-family: 'Jost', sans-serif; font-size: 0.92rem; color: var(--espresso); outline: none; transition: border-color 0.22s; width: 100%; }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--latte); }
+.form-group textarea { resize: vertical; min-height: 130px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+.form-success { display: none; background: rgba(61,90,62,0.1); border: 1.5px solid rgba(61,90,62,0.3); border-radius: 12px; padding: 1.1rem; text-align: center; color: #3D5A3E; font-size: 0.9rem; }
+.form-success.show { display: block; }
+
+.map-section { background: var(--cream-dark); }
+.map-section h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 600; margin-bottom: 1.75rem; text-align: center; }
+.map-wrap { border-radius: 20px; overflow: hidden; height: 380px; border: 1px solid var(--mist); }
+.map-wrap iframe { width: 100%; height: 100%; border: none; display: block; filter: sepia(20%) saturate(90%); }
+
+/* ============================================================
+   FOOTER
+============================================================ */
+footer { background: var(--espresso); color: var(--cream); padding: 60px 0 28px; }
+.footer-inner { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 2.75rem; }
+.footer-brand h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 600; margin-bottom: 0.65rem; }
+.footer-brand h3 span { color: var(--latte); font-style: italic; }
+.footer-brand p { font-size: 0.85rem; color: rgba(250,247,242,0.5); line-height: 1.75; font-weight: 300; max-width: 240px; }
+.footer-col h4 { font-family: 'Jost', sans-serif; font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--latte); margin-bottom: 1.1rem; font-weight: 500; }
+.footer-col a { display: block; font-size: 0.86rem; color: rgba(250,247,242,0.55); text-decoration: none; margin-bottom: 0.55rem; cursor: pointer; transition: color 0.2s; }
+.footer-col a:hover { color: var(--cream); }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 1.25rem; border-top: 1px solid rgba(250,247,242,0.08); font-size: 0.78rem; color: rgba(250,247,242,0.3); }
+
+/* ============================================================
+   RESPONSIVE — Tablet ≤ 900px (show hamburger here)
+============================================================ */
+@media (max-width: 900px) {
+  section { padding: 68px 0; }
+
+  /* ★ FIX: Hamburger shows at 900px, not 640px */
+  .nav-links { display: none; }
+  .nav-toggle { display: flex; }
+
+  /* Hero: single column, full-height */
+  .hero { grid-template-columns: 1fr; min-height: auto; }
+  .hero-visual { display: none; }
+  .hero-content { padding: 9% 6% 8%; min-height: calc(100vh - var(--nav-h)); justify-content: center; }
+
+  /* 3-col → 2-col */
+  .featured-grid { grid-template-columns: 1fr 1fr; }
+  .testi-grid { grid-template-columns: 1fr 1fr; }
+  .mission-grid { grid-template-columns: 1fr 1fr; }
+  .team-grid { grid-template-columns: 1fr 1fr; }
+
+  /* 2-col → 1-col grids */
+  .about-preview-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .location-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .story-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+  .contact-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+
+  /* Footer */
+  .footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem; }
+}
+
+/* ============================================================
+   RESPONSIVE — Mobile ≤ 540px
+============================================================ */
+@media (max-width: 540px) {
+  :root { --nav-h: 60px; }
+  section { padding: 52px 0; }
+
+  /* Hero */
+  .hero-content { padding: 8% 5% 7%; }
+  .hero-stats { gap: 1.25rem; }
+  .hero-buttons { flex-direction: column; width: 100%; }
+  .hero-buttons .btn-primary,
+  .hero-buttons .btn-outline { text-align: center; width: 100%; }
+
+  /* Grids → 1 column */
+  .featured-grid { grid-template-columns: 1fr; }
+  .testi-grid { grid-template-columns: 1fr; }
+  .mission-grid { grid-template-columns: 1fr; }
+  .team-grid { grid-template-columns: 1fr; }
+  .menu-grid { grid-template-columns: 1fr; }
+
+  /* Menu items stacked */
+  .menu-item { flex-direction: column; align-items: flex-start; }
+  .menu-item-icon { width: 52px; height: 52px; font-size: 1.35rem; border-radius: 10px; }
+
+  /* Form */
+  .form-row { grid-template-columns: 1fr; }
+
+  /* Maps */
+  .map-embed { height: 220px; }
+  .map-wrap { height: 250px; }
+
+  /* Quote */
+  .about-quote-box blockquote { font-size: 1.15rem; }
+
+  /* Social */
+  .social-links { gap: 0.5rem; }
+
+  /* Vibes */
+  .vibes { gap: 0.5rem; }
+  .vibe-tag { font-size: 0.74rem; padding: 0.38rem 0.88rem; }
+
+  /* Footer */
+  .footer-inner { grid-template-columns: 1fr; gap: 1.75rem; }
+  .footer-brand p { max-width: 100%; }
+  .footer-bottom { flex-direction: column; gap: 0.4rem; text-align: center; }
+
+  .page-hero-inner { padding-top: 48px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== NAVIGATION ==================== -->
+<nav id="mainNav">
+  <div class="nav-logo" onclick="goTo('home')">Ellē<span>Coffee</span></div>
+
+  <ul class="nav-links">
+    <li><a onclick="goTo('home')" id="nav-home" class="active">Home</a></li>
+    <li><a onclick="goTo('about')" id="nav-about">About</a></li>
+    <li><a onclick="goTo('menu')" id="nav-menu">Menu</a></li>
+    <li><a onclick="goTo('contact')" id="nav-contact" class="nav-cta">Visit Us</a></li>
+  </ul>
+
+  <!-- ★ FIX: Hamburger button with animated X -->
+  <button class="nav-toggle" id="navToggle" onclick="toggleMobile()" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ★ FIX: Mobile drawer with proper Visit Us CTA -->
+<div class="mobile-nav" id="mobileNav">
+  <a onclick="goTo('home');closeMobile()">Home</a>
+  <a onclick="goTo('about');closeMobile()">About</a>
+  <a onclick="goTo('menu');closeMobile()">Menu</a>
+  <a onclick="goTo('contact');closeMobile()" class="mob-cta">☕ Visit Us</a>
+</div>
+
+
+<!-- ==================== HOME PAGE ==================== -->
+<div id="page-home" class="page active">
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-eyebrow">Est. 2019 · Quezon City</div>
+      <h1>Where Every <em>Cup Tells a Story.</em></h1>
+      <p class="hero-sub">Handcrafted coffee, warm corners, and the kind of stillness that lets you breathe again. This is your place.</p>
+      <div class="hero-buttons">
+        <button class="btn-primary" onclick="goTo('menu')">View Our Menu</button>
+        <button class="btn-outline" onclick="goTo('contact')">Find Us</button>
+      </div>
+      <div class="hero-stats">
+        <div><span class="stat-num">4.9★</span><span class="stat-label">Average Rating</span></div>
+        <div><span class="stat-num">180+</span><span class="stat-label">Google Reviews</span></div>
+        <div><span class="stat-num">5 yrs</span><span class="stat-label">In the Community</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-visual-overlay"></div>
+      <div class="hero-svg-wrap">
+        <svg width="260" height="260" viewBox="0 0 260 260" fill="none" style="opacity:0.15">
+          <circle cx="130" cy="130" r="115" stroke="#FAF7F2" stroke-width="1" stroke-dasharray="7 5"/>
+          <circle cx="130" cy="130" r="80" stroke="#C4956A" stroke-width="1"/>
+          <ellipse cx="130" cy="158" rx="52" ry="22" fill="#FAF7F2" opacity="0.12"/>
+          <path d="M95 118 Q130 92 165 118" stroke="#FAF7F2" stroke-width="2" fill="none"/>
+          <path d="M105 132 Q130 106 155 132" stroke="#C4956A" stroke-width="1.5" fill="none"/>
+          <circle cx="130" cy="140" r="30" fill="#FAF7F2" opacity="0.08"/>
+          <path d="M122 80 Q130 66 136 76 Q142 86 128 90" stroke="#FAF7F2" stroke-width="2" fill="none" opacity="0.4"/>
+        </svg>
+      </div>
+      <div class="hero-badge">
+        <div class="hero-badge-label">Today's Special</div>
+        <div class="hero-badge-val">☕ Ube Latte — ₱145</div>
+      </div>
+      <div class="hero-tag">🫶 Study-Friendly</div>
+      <div class="hero-scroll"><div class="scroll-line"></div><span>Scroll</span></div>
+    </div>
+  </section>
+
+  <section class="featured">
+    <div class="container">
+      <div class="featured-header">
+        <span class="section-label">Our Bestsellers</span>
+        <h2>Made with Intention,<br>Served with Care</h2>
+        <p>A few of our most-loved creations — crafted from locally-sourced beans and fresh daily ingredients.</p>
+      </div>
+      <div class="featured-grid">
+        <div class="feat-card"><div class="feat-card-img fc1"><span class="feat-emoji">☕</span><span class="feat-badge">⭐ Top Pick</span></div><div class="feat-body"><h3>Signature Espresso Blend</h3><p>Double shot pulled from our house blend. Rich, round body with a caramel finish — the soul of Ellē.</p><div class="feat-price">₱95</div></div></div>
+        <div class="feat-card"><div class="feat-card-img fc2"><span class="feat-emoji">🍵</span><span class="feat-badge">✨ Fan Fave</span></div><div class="feat-body"><h3>Ceremonial Matcha Latte</h3><p>Grade-A ceremonial matcha whisked to silky foam, paired with your choice of oat or whole milk.</p><div class="feat-price">₱155</div></div></div>
+        <div class="feat-card"><div class="feat-card-img fc3"><span class="feat-emoji">🥐</span><span class="feat-badge">🔥 Fresh Daily</span></div><div class="feat-body"><h3>Butter Croissant</h3><p>Flaky, laminated layers baked fresh every morning. Golden crust, pillowy inside — best with cortado.</p><div class="feat-price">₱85</div></div></div>
+      </div>
+      <div style="text-align:center;margin-top:2.25rem;"><button class="btn-outline" onclick="goTo('menu')">See Full Menu →</button></div>
+    </div>
+  </section>
+
+  <section class="about-preview">
+    <div class="container">
+      <div class="about-preview-inner">
+        <div class="about-preview-text">
+          <span class="section-label">Our Story</span>
+          <h2>A Cup of Coffee Changed Everything</h2>
+          <p>Elle started Ellē Coffee in 2019 with a single dream: to create a place in Quezon City where people could slow down, feel at home, and find community over a genuinely great cup.</p>
+          <p>Five years later, that dream is alive in every pour, every smile across the counter, and every student who calls this their second home.</p>
+          <button class="btn-primary" onclick="goTo('about')" style="background:var(--latte);">Meet Our Story</button>
+        </div>
+        <div class="about-quote-box">
+          <div><blockquote>"Coffee is an invitation to sit down and stay a while."</blockquote><cite>— Elle, Founder of Ellē Coffee</cite></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="testimonials">
+    <div class="container">
+      <div class="testi-header">
+        <span class="section-label">What People Say</span>
+        <h2>Loved by Our Community</h2>
+      </div>
+      <div class="testi-grid">
+        <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-text">This is genuinely my favorite café in QC. The matcha latte is extraordinary and the ambiance is perfect for long work sessions. Never too loud, never too empty.</p><div class="testi-author"><div class="testi-avatar av1">E</div><div><div class="testi-name">Elle R.</div><div class="testi-since">Regular since 2020</div></div></div></div>
+        <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-text">I did my thesis here. Three months of deadlines and cold brew. The staff know my order by heart now. That alone says everything about this place.</p><div class="testi-author"><div class="testi-avatar av2">M</div><div><div class="testi-name">Marco T.</div><div class="testi-since">Regular since 2022</div></div></div></div>
+        <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-text">Best croissant I've had outside Manila's top bakeries. It's the quality that makes you realize how much most cafés settle. Ellē doesn't settle.</p><div class="testi-author"><div class="testi-avatar av3">S</div><div><div class="testi-name">Sofia D.</div><div class="testi-since">Regular since 2021</div></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:var(--cream);">
+    <div class="container">
+      <div class="location-inner">
+        <div class="location-text">
+          <span class="section-label">Find Us</span>
+          <h2>Come Say Hello</h2>
+          <p>Tucked along a quiet street in Quezon City, we're easy to find and hard to leave. Drop in anytime — we always have a spot for you.</p>
+          <div class="loc-list">
+            <div class="loc-row"><span class="loc-icon">📍</span><span>123 Maginhawa St., Sikatuna Village, Quezon City</span></div>
+            <div class="loc-row"><span class="loc-icon">⏰</span><span>Mon–Fri 7:00 AM–9:00 PM &nbsp;|&nbsp; Sat–Sun 8:00 AM–10:00 PM</span></div>
+            <div class="loc-row"><span class="loc-icon">📞</span><span>+63 917 123 4567</span></div>
+          </div>
+          <button class="btn-primary" onclick="goTo('contact')">Get Directions</button>
+        </div>
+        <div class="map-embed">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3860.738661636022!2d121.04399931429884!3d14.634998889784!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3397b7048e0f1c0b%3A0x2f025ded78bbb34e!2sMaginhawa+St%2C+Quezon+City!5e0!3m2!1sen!2sph!4v1620000000000!5m2!1sen!2sph" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer><div class="container"><div class="footer-inner"><div class="footer-brand"><h3>Ellē<span>Coffee</span></h3><p>A place worth finding. Handcrafted drinks, warm community, and coffee that makes your day feel a little more like yours.</p></div><div class="footer-col"><h4>Navigate</h4><a onclick="goTo('home')">Home</a><a onclick="goTo('about')">Our Story</a><a onclick="goTo('menu')">Menu</a><a onclick="goTo('contact')">Contact</a></div><div class="footer-col"><h4>Hours</h4><a>Mon–Fri 7AM–9PM</a><a>Sat 8AM–10PM</a><a>Sun 8AM–10PM</a></div><div class="footer-col"><h4>Social</h4><a>Facebook</a><a>Instagram</a><a>TikTok</a></div></div><div class="footer-bottom"><span>© 2024 Ellē Coffee. All rights reserved.</span><span>Made with ☕ in Quezon City</span></div></div></footer>
+</div>
+
+
+<!-- ==================== ABOUT PAGE ==================== -->
+<div id="page-about" class="page">
+  <div class="page-hero"><div class="page-hero-inner"><span class="section-label" style="color:var(--latte)">Our Story</span><h1>More Than <em>a Coffee Shop.</em></h1><p>We opened our doors in 2019 with one belief: that the right cup of coffee, in the right space, can change the whole shape of your day.</p></div></div>
+
+  <section style="background:var(--cream);">
+    <div class="container">
+      <div class="story-inner">
+        <div class="story-text">
+          <span class="section-label">The Beginning</span>
+          <h2>Elle's First Cup of Courage</h2>
+          <p>It started not with a business plan, but with a feeling. Elle had spent years looking for a café in QC that felt truly intentional — one that brewed coffee like it mattered and treated regulars like neighbors.</p>
+          <p>She never found it. So in 2019, she built it herself — with a hand-me-down espresso machine, a rented corner space, and a stubborn belief that people deserved better than average.</p>
+          <p>Ellē Coffee opened on a rainy Tuesday in November. By Friday, every seat was full. By the following month, there was a waiting list for weekend tables.</p>
+          <p>Today, Ellē Coffee is a full café with a curated menu, a beloved team, and a growing family of regulars who call it their second home. The espresso machine has been upgraded. The mission hasn't changed.</p>
+        </div>
+        <div class="story-cards">
+          <div class="story-card"><div class="story-card-year">2019</div><h3>The First Pour</h3><p>Opened on Maginhawa with one espresso machine, three tables, and a dream that felt bigger than the space.</p></div>
+          <div class="story-card"><div class="story-card-year">2021</div><h3>Growing the Family</h3><p>Expanded to a full menu and hired our first baristas. Recognized as one of QC's hidden gems by local food blogs.</p></div>
+          <div class="story-card"><div class="story-card-year">2024</div><h3>A Place Worth Finding</h3><p>4.9 stars. 180+ reviews. A community that keeps showing up — and a team that never takes that for granted.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:var(--cream-dark);">
+    <div class="container">
+      <div class="section-center"><span class="section-label">What We Stand For</span><h2>Mission &amp; Vision</h2></div>
+      <div class="mission-grid">
+        <div class="mission-card"><div class="mission-icon">☕</div><h3>Craft First</h3><p>Every drink is made with intention. We source quality beans, train our baristas deeply, and never rush a pour.</p></div>
+        <div class="mission-card"><div class="mission-icon">🏡</div><h3>Community Always</h3><p>We exist to be a third place — not quite home, not quite work, but somewhere that feels genuinely yours.</p></div>
+        <div class="mission-card"><div class="mission-icon">🌱</div><h3>Better Every Day</h3><p>Our vision is a café that earns its regulars every single visit, not just the first one.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:var(--cream);">
+    <div class="container">
+      <div class="section-center"><span class="section-label">The People Behind the Cup</span><h2>Meet Our Team</h2></div>
+      <div class="team-grid" style="margin-top:2.5rem;">
+        <div class="team-card"><div class="team-avatar ta1">E</div><h3>Elle Santos</h3><div class="team-role">Founder &amp; Head Barista</div><p>Coffee obsessive, community builder, and the person who opens every morning because she still loves being first in the door.</p></div>
+        <div class="team-card"><div class="team-avatar ta2">J</div><h3>James Reyes</h3><div class="team-role">Senior Barista</div><p>With 6 years in specialty coffee, James brings a quiet precision to every extraction and loves geeking out about brew ratios.</p></div>
+        <div class="team-card"><div class="team-avatar ta3">M</div><h3>Mia Cruz</h3><div class="team-role">Pastry Chef</div><p>Mia trained in Manila's top bakeries before joining Ellē. She bakes everything from scratch before 6AM every day.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="atmosphere">
+    <div class="container">
+      <div class="atmosphere-inner">
+        <span class="section-label" style="color:var(--latte)">The Space</span>
+        <h2>Designed to Make You Stay</h2>
+        <p>Ellē Coffee was designed by Elle herself — not by an interior designer, but by someone who actually wanted to sit there. Natural light, warm wood tones, greenery, and corners built for people who work, think, or just need a minute.</p>
+        <p>We're deliberately quiet. We have fast WiFi and plenty of power outlets. We never rush anyone out.</p>
+        <div class="vibes"><span class="vibe-tag">Study-Friendly</span><span class="vibe-tag">Fast WiFi</span><span class="vibe-tag">Power Outlets</span><span class="vibe-tag">Quiet Ambiance</span><span class="vibe-tag">Pet-Friendly Outdoor</span><span class="vibe-tag">Coworking-Ready</span><span class="vibe-tag">Natural Light</span><span class="vibe-tag">Instagrammable</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer><div class="container"><div class="footer-inner"><div class="footer-brand"><h3>Ellē<span>Coffee</span></h3><p>A place worth finding. Handcrafted drinks, warm community, and coffee that makes your day feel a little more like yours.</p></div><div class="footer-col"><h4>Navigate</h4><a onclick="goTo('home')">Home</a><a onclick="goTo('about')">Our Story</a><a onclick="goTo('menu')">Menu</a><a onclick="goTo('contact')">Contact</a></div><div class="footer-col"><h4>Hours</h4><a>Mon–Fri 7AM–9PM</a><a>Sat 8AM–10PM</a><a>Sun 8AM–10PM</a></div><div class="footer-col"><h4>Social</h4><a>Facebook</a><a>Instagram</a><a>TikTok</a></div></div><div class="footer-bottom"><span>© 2024 Ellē Coffee. All rights reserved.</span><span>Made with ☕ in Quezon City</span></div></div></footer>
+</div>
+
+
+<!-- ==================== MENU PAGE ==================== -->
+<div id="page-menu" class="page">
+  <div class="page-hero"><div class="page-hero-inner"><span class="section-label" style="color:var(--latte)">What We Serve</span><h1>Our <em>Menu</em></h1><p>Everything on this menu exists because we love it. Sourced carefully, crafted daily, served with intention.</p></div></div>
+
+  <div class="menu-tabs"><div class="menu-tabs-inner">
+    <button class="menu-tab active" onclick="menuTab('coffee',this)">☕ Coffee</button>
+    <button class="menu-tab" onclick="menuTab('non-coffee',this)">🍵 Non-Coffee</button>
+    <button class="menu-tab" onclick="menuTab('pastries',this)">🥐 Pastries</button>
+    <button class="menu-tab" onclick="menuTab('meals',this)">🍽 Meals</button>
+  </div></div>
+
+  <div style="background:var(--cream);">
+    <div class="container">
+
+      <div class="menu-section" id="menu-coffee">
+        <div class="menu-section-title"><span class="section-label">Hot &amp; Iced</span><h2>Coffee</h2><p>Sourced from Benguet and Sagada highlands. Roasted in-house weekly.</p></div>
+        <div class="menu-grid">
+          <div class="menu-item"><div class="menu-item-icon mi-coffee">☕</div><div class="menu-item-info"><h3>Signature Espresso</h3><p>Double shot, house blend. Rich body, caramel finish, silky crema.</p><div class="item-footer"><span class="item-price">₱95</span><span class="item-tag best">Bestseller</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-coffee">🥛</div><div class="menu-item-info"><h3>Classic Latte</h3><p>Smooth espresso with steamed milk and micro-foam. Hot or iced.</p><div class="item-footer"><span class="item-price">₱125</span><span class="item-tag">Hot / Iced</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-coffee">🌿</div><div class="menu-item-info"><h3>Ube Latte</h3><p>Philippine purple yam, espresso, oat milk. Earthy, sweet, and wholly unique.</p><div class="item-footer"><span class="item-price">₱145</span><span class="item-tag best">House Special</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-coffee">🧊</div><div class="menu-item-info"><h3>Cold Brew</h3><p>18-hour slow brew. Bold, smooth, zero bitterness.</p><div class="item-footer"><span class="item-price">₱140</span><span class="item-tag best">Bestseller</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-coffee">🍫</div><div class="menu-item-info"><h3>Mocha</h3><p>Espresso, dark chocolate, steamed milk. Indulgent but never too sweet.</p><div class="item-footer"><span class="item-price">₱135</span><span class="item-tag">Hot / Iced</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-coffee">🌸</div><div class="menu-item-info"><h3>Rose Cortado</h3><p>Equal parts espresso and steamed milk with a hint of rose syrup. Delicate and floral.</p><div class="item-footer"><span class="item-price">₱130</span><span class="item-tag">Seasonal</span></div></div></div>
+        </div>
+      </div>
+      <div class="menu-divider"></div>
+
+      <div class="menu-section" id="menu-non-coffee">
+        <div class="menu-section-title"><span class="section-label">All Day</span><h2>Non-Coffee</h2><p>For those who prefer tea, chocolate, and everything in between.</p></div>
+        <div class="menu-grid">
+          <div class="menu-item"><div class="menu-item-icon mi-matcha">🍵</div><div class="menu-item-info"><h3>Ceremonial Matcha Latte</h3><p>Grade-A Japanese matcha, whisked to foam. Oat, almond, or whole milk.</p><div class="item-footer"><span class="item-price">₱155</span><span class="item-tag best">Top Pick</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-matcha">🧋</div><div class="menu-item-info"><h3>Brown Sugar Hojicha</h3><p>Roasted green tea with subtle smoky depth, sweetened with caramelized brown sugar syrup.</p><div class="item-footer"><span class="item-price">₱145</span><span class="item-tag best">Bestseller</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-matcha">🍫</div><div class="menu-item-info"><h3>Thick Hot Chocolate</h3><p>100% cacao, steamed whole milk, touch of sea salt. Dessert in a mug.</p><div class="item-footer"><span class="item-price">₱140</span><span class="item-tag">Hot Only</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-matcha">🍊</div><div class="menu-item-info"><h3>Yuzu Sparkling Tea</h3><p>Cold-brewed green tea with fresh yuzu citrus and sparkling water.</p><div class="item-footer"><span class="item-price">₱135</span><span class="item-tag">Iced Only</span></div></div></div>
+        </div>
+      </div>
+      <div class="menu-divider"></div>
+
+      <div class="menu-section" id="menu-pastries">
+        <div class="menu-section-title"><span class="section-label">Baked Fresh Daily</span><h2>Pastries</h2><p>Mia bakes everything before sunrise. What you get is always the freshest version.</p></div>
+        <div class="menu-grid">
+          <div class="menu-item"><div class="menu-item-icon mi-pastry">🥐</div><div class="menu-item-info"><h3>Butter Croissant</h3><p>Classic laminated dough, golden crust, pillowy interior. European-style butter.</p><div class="item-footer"><span class="item-price">₱85</span><span class="item-tag best">Bestseller</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-pastry">🍫</div><div class="menu-item-info"><h3>Pain au Chocolat</h3><p>Croissant dough wrapped around two bars of Valrhona dark chocolate.</p><div class="item-footer"><span class="item-price">₱110</span><span class="item-tag">Fresh Daily</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-pastry">🫐</div><div class="menu-item-info"><h3>Blueberry Scone</h3><p>Crumbly, lightly sweet, packed with real blueberries. Best with clotted cream.</p><div class="item-footer"><span class="item-price">₱90</span><span class="item-tag">Weekend</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-pastry">🍮</div><div class="menu-item-info"><h3>Ube Ensaymada</h3><p>Soft, pillowy ensaymada swirled with ube halaya and topped with light cream.</p><div class="item-footer"><span class="item-price">₱95</span><span class="item-tag best">Local Fave</span></div></div></div>
+        </div>
+      </div>
+      <div class="menu-divider"></div>
+
+      <div class="menu-section" id="menu-meals">
+        <div class="menu-section-title"><span class="section-label">Stay a While</span><h2>Meals</h2><p>For when coffee alone isn't enough. Simple, well-made, and filling.</p></div>
+        <div class="menu-grid">
+          <div class="menu-item"><div class="menu-item-icon mi-meal">🥑</div><div class="menu-item-info"><h3>Avocado Toast</h3><p>Smashed avocado on sourdough, chili flakes, sea salt, lemon zest. With or without poached egg.</p><div class="item-footer"><span class="item-price">₱175</span><span class="item-tag best">All-Day Fave</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-meal">🥚</div><div class="menu-item-info"><h3>Egg &amp; Cheese Brioche</h3><p>Scrambled eggs, aged cheddar, herb butter on toasted brioche bun.</p><div class="item-footer"><span class="item-price">₱155</span><span class="item-tag">Breakfast</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-meal">🥗</div><div class="menu-item-info"><h3>Warm Grain Bowl</h3><p>Quinoa, roasted sweet potato, soft-boiled egg, tahini dressing.</p><div class="item-footer"><span class="item-price">₱195</span><span class="item-tag">Healthy Pick</span></div></div></div>
+          <div class="menu-item"><div class="menu-item-icon mi-meal">🥪</div><div class="menu-item-info"><h3>Club Sandwich</h3><p>Triple-decker with turkey, lettuce, tomato, bacon, herb mayo on sourdough.</p><div class="item-footer"><span class="item-price">₱185</span><span class="item-tag">Lunch Staple</span></div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <footer><div class="container"><div class="footer-inner"><div class="footer-brand"><h3>Ellē<span>Coffee</span></h3><p>A place worth finding. Handcrafted drinks, warm community, and coffee that makes your day feel a little more like yours.</p></div><div class="footer-col"><h4>Navigate</h4><a onclick="goTo('home')">Home</a><a onclick="goTo('about')">Our Story</a><a onclick="goTo('menu')">Menu</a><a onclick="goTo('contact')">Contact</a></div><div class="footer-col"><h4>Hours</h4><a>Mon–Fri 7AM–9PM</a><a>Sat 8AM–10PM</a><a>Sun 8AM–10PM</a></div><div class="footer-col"><h4>Social</h4><a>Facebook</a><a>Instagram</a><a>TikTok</a></div></div><div class="footer-bottom"><span>© 2024 Ellē Coffee. All rights reserved.</span><span>Made with ☕ in Quezon City</span></div></div></footer>
+</div>
+
+
+<!-- ==================== CONTACT PAGE ==================== -->
+<div id="page-contact" class="page">
+  <div class="page-hero"><div class="page-hero-inner"><span class="section-label" style="color:var(--latte)">Come Visit</span><h1>Find <em>Ellē Coffee</em></h1><p>We're always glad to see you. Drop in, send us a message, or just show up — the door is open and the coffee is ready.</p></div></div>
+
+  <section style="background:var(--cream);">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="contact-info-col">
+          <h2>Get in Touch</h2>
+          <div class="contact-details">
+            <div class="contact-row"><div class="contact-icon">📍</div><div class="contact-row-text"><strong>Address</strong><span>123 Maginhawa St., Sikatuna Village<br>Quezon City, Metro Manila</span></div></div>
+            <div class="contact-row"><div class="contact-icon">📞</div><div class="contact-row-text"><strong>Phone</strong><span>+63 917 123 4567</span></div></div>
+            <div class="contact-row"><div class="contact-icon">✉️</div><div class="contact-row-text"><strong>Email</strong><span>hello@ellecoffee.ph</span></div></div>
+          </div>
+          <div class="hours-card">
+            <h3>Opening Hours</h3>
+            <div class="hours-row"><span class="hours-day">Monday</span><span class="hours-time">7:00 AM – 9:00 PM</span></div>
+            <div class="hours-row"><span class="hours-day">Tuesday</span><span class="hours-time">7:00 AM – 9:00 PM</span></div>
+            <div class="hours-row"><span class="hours-day">Wednesday</span><span class="hours-time">7:00 AM – 9:00 PM</span></div>
+            <div class="hours-row"><span class="hours-day">Thursday</span><span class="hours-time">7:00 AM – 9:00 PM</span></div>
+            <div class="hours-row"><span class="hours-day">Friday</span><span class="hours-time">7:00 AM – 9:00 PM</span></div>
+            <div class="hours-row"><span class="hours-day">Saturday</span><span class="hours-time">8:00 AM – 10:00 PM</span></div>
+            <div class="hours-row"><span class="hours-day">Sunday</span><span class="hours-time">8:00 AM – 10:00 PM</span></div>
+          </div>
+          <div class="social-wrap">
+            <div class="social-label">Follow Us</div>
+            <div class="social-links">
+              <button class="social-btn s-fb">📘 Facebook</button>
+              <button class="social-btn s-ig">📸 Instagram</button>
+              <button class="social-btn s-tk">🎵 TikTok</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-form-col">
+          <h2>Send Us a Message</h2>
+          <p>Have a question, want to book an event, or just want to say hi? We reply within 24 hours.</p>
+          <form class="contact-form" onsubmit="submitForm(event)">
+            <div class="form-row">
+              <div class="form-group"><label>First Name</label><input type="text" placeholder="Elle" required /></div>
+              <div class="form-group"><label>Last Name</label><input type="text" placeholder="Santos" required /></div>
+            </div>
+            <div class="form-group"><label>Email Address</label><input type="email" placeholder="you@email.com" required /></div>
+            <div class="form-group">
+              <label>Subject</label>
+              <select><option value="">Select a topic...</option><option>General Inquiry</option><option>Event Booking</option><option>Collaboration</option><option>Feedback</option><option>Other</option></select>
+            </div>
+            <div class="form-group"><label>Your Message</label><textarea placeholder="Tell us anything..." required></textarea></div>
+            <button type="submit" class="btn-primary" style="width:100%;text-align:center;">Send Message ✉️</button>
+            <div class="form-success" id="formSuccess">✅ Message sent! We'll get back to you within 24 hours. Thank you!</div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="map-section">
+    <div class="container">
+      <h2>Find Us on the Map</h2>
+      <div class="map-wrap">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3860.738661636022!2d121.04399931429884!3d14.634998889784!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3397b7048e0f1c0b%3A0x2f025ded78bbb34e!2sMaginhawa+St%2C+Quezon+City!5e0!3m2!1sen!2sph!4v1620000000000!5m2!1sen!2sph" allowfullscreen loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <footer><div class="container"><div class="footer-inner"><div class="footer-brand"><h3>Ellē<span>Coffee</span></h3><p>A place worth finding. Handcrafted drinks, warm community, and coffee that makes your day feel a little more like yours.</p></div><div class="footer-col"><h4>Navigate</h4><a onclick="goTo('home')">Home</a><a onclick="goTo('about')">Our Story</a><a onclick="goTo('menu')">Menu</a><a onclick="goTo('contact')">Contact</a></div><div class="footer-col"><h4>Hours</h4><a>Mon–Fri 7AM–9PM</a><a>Sat 8AM–10PM</a><a>Sun 8AM–10PM</a></div><div class="footer-col"><h4>Social</h4><a>Facebook</a><a>Instagram</a><a>TikTok</a></div></div><div class="footer-bottom"><span>© 2024 Ellē Coffee. All rights reserved.</span><span>Made with ☕ in Quezon City</span></div></div></footer>
+</div>
+
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+  // Page routing
+  function goTo(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    const target = document.getElementById('page-' + page);
+    if (target) { target.classList.add('active'); window.scrollTo({ top: 0, behavior: 'instant' }); }
+    const link = document.getElementById('nav-' + page);
+    if (link) link.classList.add('active');
+  }
+
+  // Mobile nav — open/close
+  function toggleMobile() {
+    const drawer = document.getElementById('mobileNav');
+    const btn    = document.getElementById('navToggle');
+    const isOpen = drawer.classList.toggle('open');
+    btn.classList.toggle('open', isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+  }
+
+  function closeMobile() {
+    document.getElementById('mobileNav').classList.remove('open');
+    document.getElementById('navToggle').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  // Close drawer when clicking outside
+  document.addEventListener('click', function(e) {
+    const drawer = document.getElementById('mobileNav');
+    const btn    = document.getElementById('navToggle');
+    if (drawer.classList.contains('open') && !drawer.contains(e.target) && !btn.contains(e.target)) {
+      closeMobile();
+    }
+  });
+
+  // Nav shadow on scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 8);
+  }, { passive: true });
+
+  // Menu tabs
+  function menuTab(id, btn) {
+    document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    const el = document.getElementById('menu-' + id);
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.pageYOffset - 130;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  }
+
+  // Contact form
+  function submitForm(e) {
+    e.preventDefault();
+    // Connect to Formspree / EmailJS / Firebase for real email delivery
+    const el = document.getElementById('formSuccess');
+    el.classList.add('show');
+    e.target.reset();
+    setTimeout(() => el.classList.remove('show'), 5000);
+  }
+</script>
+</body>
+</html>
